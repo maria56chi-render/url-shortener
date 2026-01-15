@@ -1,0 +1,18 @@
+{
+  "links": {
+    "271a7bcb": {
+      "id": "271a7bcb",
+      "url1": "https://example.com/page1",
+      "url2": "https://example.com/page2",
+      "text": "",
+      "createdAt": "2026-01-14T18:09:25.723Z"
+    },
+    "058ec5be": {
+      "id": "058ec5be",
+      "url1": "https://example.com/page1",
+      "url2": "https://example.com/page2",
+      "text": "",
+      "createdAt": "2026-01-14T18:10:20.203Z"
+    }
+  }
+}

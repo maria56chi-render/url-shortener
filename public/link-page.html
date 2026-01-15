@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enlace Especial</title>
+    <meta property="og:title" content="¡Mira esto!">
+    <meta property="og:description" content="Has clic en el botón y luego regresa a esta pestaña">
+    <meta name="twitter:card" content="summary_large_image">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+            transition: background-color 0.5s ease;
+        }
+
+        .background-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .bg-element {
+            position: absolute;
+            opacity: 0.6;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .instruction-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            max-width: 90%;
+            word-wrap: break-word;
+            padding: 15px 25px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .main-button {
+            padding: 25px 60px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .main-button:hover::before {
+            left: 100%;
+        }
+
+        .main-button:hover {
+            transform: scale(1.05);
+        }
+
+        .main-button:active {
+            transform: scale(0.98);
+        }
+
+        .countdown {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            z-index: 100;
+            display: none;
+        }
+
+        .countdown.show {
+            display: block;
+        }
+
+        .redirect-message {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            z-index: 100;
+            display: none;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .redirect-message.show {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Efectos para el texto de instrucción */
+        .text-effect-glow {
+            text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor;
+        }
+
+        .text-effect-border {
+            border: 3px solid currentColor !important;
+        }
+
+        .text-effect-scale {
+            transform: scale(1.1);
+        }
+
+        .text-effect-rotate {
+            transform: rotate(-2deg);
+        }
+
+        /* Elementos decorativos aleatorios */
+        .shape {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .shape-circle {
+            border-radius: 50%;
+        }
+
+        .shape-square {
+            border-radius: 10px;
+        }
+
+        .shape-triangle {
+            width: 0 !important;
+            height: 0 !important;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-bottom: 50px solid;
+            background: transparent !important;
+        }
+
+        .shape-star {
+            font-size: 40px;
+            line-height: 1;
+        }
+
+        /* Animación de carga */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            color: white;
+            margin-top: 20px;
+            font-size: 1.2rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .error-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .error-title {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .error-message {
+            color: #666;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Cargando...</div>
+    </div>
+
+    <div class="error-container" id="error" style="display: none;">
+        <div class="error-icon">😕</div>
+        <h1 class="error-title">Enlace no encontrado</h1>
+        <p class="error-message">Este enlace no existe o ha sido eliminado.</p>
+    </div>
+
+    <div id="mainContent" style="display: none;">
+        <div class="background-elements" id="bgElements"></div>
+        
+        <div class="main-container">
+            <div class="instruction-text" id="instructionText">
+                has clic en el botón y luego regresa a esta pestaña
+            </div>
+            
+            <button class="main-button" id="actionButton" onclick="handleButtonClick()">
+                HACER CLIC AQUÍ
+            </button>
+        </div>
+
+        <div class="countdown" id="countdown">
+            Redirigiendo en <span id="countdownNumber">3</span>s
+        </div>
+
+        <div class="redirect-message" id="redirectMessage">
+            Redirigiendo a tu destino...
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let linkData = null;
+        let hasClicked = false;
+        let redirectTimeout = null;
+        let countdownInterval = null;
+
+        // Colores para elementos decorativos
+        const colors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
+            '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
+            '#F8B500', '#FF6F61', '#6B5B95', '#88B04B', '#F7CAC9'
+        ];
+
+        // Formas disponibles
+        const shapes = ['circle', 'square', 'triangle', 'star'];
+
+        // Efectos para el texto
+        const textEffects = [
+            { name: 'glow', class: 'text-effect-glow' },
+            { name: 'border', class: 'text-effect-border' },
+            { name: 'scale', class: 'text-effect-scale' },
+            { name: 'rotate', class: 'text-effect-rotate' }
+        ];
+
+        // Tamaños de fuente para el texto
+        const fontSizes = ['1rem', '1.1rem', '1.2rem', '1.3rem', '1.4rem', '1.5rem'];
+
+        // Inicializar página
+        document.addEventListener('DOMContentLoaded', () => {
+            const path = window.location.pathname.substring(1);
+            if (path) {
+                loadLinkData(path);
+            }
+        });
+
+        // Cargar datos del enlace
+        async function loadLinkData(id) {
+            try {
+                const response = await fetch(`/api/links/${id}`);
+                
+                if (!response.ok) {
+                    throw new Error('Enlace no encontrado');
+                }
+
+                linkData = await response.json();
+                
+                // Configurar meta tags para redes sociales
+                setupMetaTags();
+
+                // Mostrar contenido principal
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+
+                // Inicializar página
+                initializePage();
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'flex';
+            }
+        }
+
+        // Configurar meta tags para Open Graph y Twitter Cards
+        function setupMetaTags() {
+            if (linkData.text) {
+                document.querySelector('meta[property="og:description"]').content = linkData.text;
+            }
+            
+            if (linkData.image) {
+                document.querySelector('meta[property="og:image"]').content = window.location.origin + linkData.image;
+                document.querySelector('meta[name="twitter:image"]').content = window.location.origin + linkData.image;
+            }
+
+            if (linkData.video) {
+                const videoMeta = document.createElement('meta');
+                videoMeta.property = 'og:video';
+                videoMeta.content = window.location.origin + linkData.video;
+                document.head.appendChild(videoMeta);
+
+                const videoMetaTwitter = document.createElement('meta');
+                videoMetaTwitter.name = 'twitter:player:stream';
+                videoMetaTwitter.content = window.location.origin + linkData.video;
+                document.head.appendChild(videoMetaTwitter);
+            }
+        }
+
+        // Inicializar página con elementos aleatorios
+        function initializePage() {
+            generateRandomBackground();
+            applyRandomTextEffects();
+            setupVisibilityListener();
+        }
+
+        // Generar fondo aleatorio
+        function generateRandomBackground() {
+            const hue = Math.random() * 360;
+            document.body.style.background = `linear-gradient(135deg, 
+                hsl(${hue}, 70%, 60%) 0%, 
+                hsl(${(hue + 30) % 360}, 70%, 50%) 100%)`;
+        }
+
+        // Aplicar efectos aleatorios al texto
+        function applyRandomTextEffects() {
+            const textElement = document.getElementById('instructionText');
+            const button = document.getElementById('actionButton');
+
+            // Color aleatorio para el texto
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            textElement.style.color = randomColor;
+
+            // Aplicar efecto de texto aleatorio
+            const textEffect = textEffects[Math.floor(Math.random() * textEffects.length)];
+            textElement.classList.add(textEffect.class);
+
+            // Tamaño de fuente aleatorio
+            const fontSize = fontSizes[Math.floor(Math.random() * fontSizes.length)];
+            textElement.style.fontSize = fontSize;
+
+            // Color aleatorio para el botón
+            const buttonColor = colors[Math.floor(Math.random() * colors.length)];
+            button.style.background = buttonColor;
+            button.style.color = getContrastColor(buttonColor);
+
+            // Forma del botón (border-radius)
+            const borderRadius = Math.random() > 0.5 ? '50px' : '10px';
+            button.style.borderRadius = borderRadius;
+
+            // Generar elementos decorativos
+            generateDecorElements();
+        }
+
+        // Generar elementos decorativos
+        function generateDecorElements() {
+            const container = document.getElementById('bgElements');
+            container.innerHTML = '';
+
+            const numElements = 8 + Math.floor(Math.random() * 8); // 8-15 elementos
+
+            for (let i = 0; i < numElements; i++) {
+                const element = document.createElement('div');
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const size = 20 + Math.random() * 60;
+                const top = Math.random() * 100;
+                const left = Math.random() * 100;
+                const animationDelay = Math.random() * 5;
+                const animationDuration = 3 + Math.random() * 4;
+
+                element.className = `shape shape-${shape}`;
+                element.style.width = `${size}px`;
+                element.style.height = `${size}px`;
+                element.style.top = `${top}%`;
+                element.style.left = `${left}%`;
+                element.style.backgroundColor = color;
+                element.style.animationDelay = `${animationDelay}s`;
+                element.style.animationDuration = `${animationDuration}s`;
+
+                if (shape === 'triangle') {
+                    element.style.borderBottomColor = color;
+                } else if (shape === 'star') {
+                    element.innerHTML = '★';
+                    element.style.color = color;
+                    element.style.fontSize = `${size}px`;
+                    element.style.background = 'transparent';
+                }
+
+                container.appendChild(element);
+            }
+        }
+
+        // Obtener color de contraste para el texto
+        function getContrastColor(hexColor) {
+            const r = parseInt(hexColor.slice(1, 3), 16);
+            const g = parseInt(hexColor.slice(3, 5), 16);
+            const b = parseInt(hexColor.slice(5, 7), 16);
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            return luminance > 0.5 ? '#000000' : '#ffffff';
+        }
+
+        // Manejar clic en el botón
+        function handleButtonClick() {
+            if (!linkData || hasClicked) return;
+
+            hasClicked = true;
+
+            // Abrir URL 1 en nueva pestaña
+            window.open(linkData.url1, '_blank');
+
+            // Transferir foco a la nueva pestaña
+            setTimeout(() => {
+                // Mostrar mensaje de redirección
+                showRedirectMessage();
+            }, 500);
+        }
+
+        // Mostrar mensaje de redirección
+        function showRedirectMessage() {
+            document.getElementById('redirectMessage').classList.add('show');
+            document.getElementById('actionButton').style.display = 'none';
+            
+            // Iniciar cuenta regresiva
+            startCountdown();
+        }
+
+        // Iniciar cuenta regresiva
+        function startCountdown() {
+            let count = 3;
+            const countdownEl = document.getElementById('countdown');
+            const countdownNumber = document.getElementById('countdownNumber');
+
+            countdownEl.classList.add('show');
+            countdownNumber.textContent = count;
+
+            countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownNumber.textContent = count;
+                } else {
+                    clearInterval(countdownInterval);
+                    countdownEl.classList.remove('show');
+                    redirectToUrl2();
+                }
+            }, 1000);
+
+            // Redirigir después de 3 segundos si no vuelve
+            redirectTimeout = setTimeout(() => {
+                redirectToUrl2();
+            }, 4000);
+        }
+
+        // Redirigir a URL 2
+        function redirectToUrl2() {
+            if (linkData && linkData.url2) {
+                window.location.href = linkData.url2;
+            }
+        }
+
+        // Configurar listener de cambio de visibilidad
+        function setupVisibilityListener() {
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && hasClicked) {
+                    // El usuario volvió a la pestaña después de hacer clic
+                    clearTimeout(redirectTimeout);
+                    clearInterval(countdownInterval);
+                    redirectToUrl2();
+                }
+            });
+        }
+
+        // Prevenir navegación hacia atrás
+        window.addEventListener('beforeunload', (e) => {
+            if (hasClicked) {
+                // No mostrar warning, pero aún así prevenir en algunos navegadores
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Manejar popstate para evitar que el botón atrás funcione después de redirigir
+        window.history.pushState(null, null, window.location.href);
+        window.addEventListener('popstate', () => {
+            if (hasClicked && linkData && linkData.url2) {
+                window.location.href = linkData.url2;
+            }
+        });
+    </script>
+</body>
+</html>

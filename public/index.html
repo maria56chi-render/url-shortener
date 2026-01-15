@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Enlaces Acortados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .form-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section h3::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .required-badge {
+            background: #ff4757;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-left: auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input[type="url"],
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .preview-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .preview-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .upload-area p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .url-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .url-input-group input {
+            flex: 1;
+        }
+
+        .or-divider {
+            display: flex;
+            align-items: center;
+            color: #999;
+            font-size: 0.9rem;
+            margin: 10px 0;
+        }
+
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .or-divider span {
+            padding: 0 15px;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-generate:active {
+            transform: translateY(-1px);
+        }
+
+        /* Lista de enlaces */
+        .links-list {
+            display: none;
+        }
+
+        .links-list.active {
+            display: block;
+        }
+
+        .form-create.active {
+            display: block;
+        }
+
+        .form-create {
+            display: none;
+        }
+
+        .link-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .link-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .link-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .link-id {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .link-urls {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .link-urls div {
+            margin-bottom: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .link-urls span {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-edit {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #ff4757;
+            color: white;
+        }
+
+        .btn-copy {
+            background: #2ed573;
+            color: white;
+        }
+
+        .btn-action:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        /* Modal de resultado */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .result-url {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            word-break: break-all;
+            margin-bottom: 20px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .result-url a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-close {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-copy-modal {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* Edit Modal */
+        .edit-modal {
+            max-width: 600px;
+        }
+
+        .edit-modal .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .edit-modal .card-header h2 {
+            margin: 0;
+        }
+
+        .btn-close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #333;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Social preview preview */
+        .preview-meta {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .preview-meta img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .preview-meta p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔗 Generador de Enlaces</h1>
+            <p>Crea enlaces acortados con comportamiento dual</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('create')">Crear Nuevo</button>
+            <button class="tab-btn" onclick="switchTab('list')">Mis Enlaces</button>
+        </div>
+
+        <div class="card form-create active">
+            <form id="createForm">
+                <!-- URLs Principales -->
+                <div class="form-section">
+                    <h3>Configuración de Destino <span class="required-badge">Requerido</span></h3>
+                    <div class="form-group">
+                        <label for="url1">URL 1 (Al hacer clic en el botón)</label>
+                        <input type="url" id="url1" name="url1" placeholder="https://ejemplo.com/pagina1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="url2">URL 2 (Al regresar a esta pestaña)</label>
+                        <input type="url" id="url2" name="url2" placeholder="https://ejemplo.com/pagina2" required>
+                    </div>
+                </div>
+
+                <!-- Vista Previa Social -->
+                <div class="form-section">
+                    <h3>Vista Previa para Redes Sociales (Opcional)</h3>
+                    
+                    <div class="preview-section">
+                        <h4>Imagen de Previsualización</h4>
+                        <div class="upload-area" id="imageUploadArea">
+                            <div class="upload-icon">📷</div>
+                            <p>Arrastra y suelta una imagen o haz clic para seleccionar</p>
+                            <input type="file" id="imageFile" name="image" accept="image/*">
+                        </div>
+                        <div class="or-divider"><span>O introduce una URL</span></div>
+                        <input type="url" id="imageUrl" name="imageUrl" placeholder="https://ejemplo.com/imagen.jpg">
+                        <div id="imagePreview" class="preview-meta" style="display:none;"></div>
+                    </div>
+
+                    <div class="preview-section">
+                        <h4>Video (Opcional)</h4>
+                        <div class="upload-area" id="videoUploadArea">
+                            <div class="upload-icon">🎥</div>
+                            <p>Arrastra y suelta un video o haz clic para seleccionar</p>
+                            <input type="file" id="videoFile" name="video" accept="video/*">
+                        </div>
+                        <div class="or-divider"><span>O introduce una URL</span></div>
+                        <input type="url" id="videoUrl" name="videoUrl" placeholder="https://ejemplo.com/video.mp4">
+                    </div>
+
+                    <div class="preview-section">
+                        <h4>Texto para Previsualización</h4>
+                        <div class="form-group">
+                            <textarea id="previewText" name="text" placeholder="Escribe un texto que aparecerá en la previsualización de enlaces en redes sociales..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-generate">🚀 Generar Enlace</button>
+            </form>
+        </div>
+
+        <div class="card links-list">
+            <div id="linksContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <p>Aún no has creado ningún enlace</p>
+                    <p>Crea tu primer enlace usando el formulario</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de resultado -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal">
+            <h2>✅ Enlace Generado</h2>
+            <div class="result-url" id="resultUrl"></div>
+            <div class="modal-actions">
+                <button class="btn-close" onclick="closeModal()">Cerrar</button>
+                <button class="btn-copy-modal" onclick="copyResultUrl()">📋 Copiar Enlace</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de edición -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal edit-modal">
+            <div class="card-header">
+                <h2>✏️ Editar Enlace</h2>
+                <button class="btn-close-modal" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label for="editUrl1">URL 1 (Al hacer clic en el botón)</label>
+                    <input type="url" id="editUrl1" required>
+                </div>
+                <div class="form-group">
+                    <label for="editUrl2">URL 2 (Al regresar a esta pestaña)</label>
+                    <input type="url" id="editUrl2" required>
+                </div>
+                <div class="form-group">
+                    <label for="editText">Texto para Vista Previa</label>
+                    <textarea id="editText"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editImageUrl">URL de Imagen</label>
+                    <input type="url" id="editImageUrl">
+                </div>
+                <div class="form-group">
+                    <label for="editVideoUrl">URL de Video</label>
+                    <input type="url" id="editVideoUrl">
+                </div>
+                <button type="submit" class="btn-generate">💾 Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Funciones de utilidad
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelector('.form-create').classList.remove('active');
+            document.querySelector('.links-list').classList.remove('active');
+            
+            if (tab === 'create') {
+                document.querySelector('.form-create').classList.add('active');
+            } else {
+                document.querySelector('.links-list').classList.add('active');
+                loadLinks();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Enlace copiado al portapapeles');
+            }).catch(err => {
+                // Fallback para navegadores antiguos
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('Enlace copiado al portapapeles');
+            });
+        }
+
+        function copyResultUrl() {
+            const url = document.getElementById('resultUrl').textContent;
+            copyToClipboard(url);
+        }
+
+        // Manejo de archivos
+        function setupUploadArea(areaId, fileInputId) {
+            const area = document.getElementById(areaId);
+            const input = document.getElementById(fileInputId);
+
+            area.addEventListener('click', () => input.click());
+
+            area.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                area.classList.add('dragover');
+            });
+
+            area.addEventListener('dragleave', () => {
+                area.classList.remove('dragover');
+            });
+
+            area.addEventListener('drop', (e) => {
+                e.preventDefault();
+                area.classList.remove('dragover');
+                if (e.dataTransfer.files.length) {
+                    input.files = e.dataTransfer.files;
+                    updateFileName(area, fileInputId);
+                }
+            });
+
+            input.addEventListener('change', () => {
+                updateFileName(area, fileInputId);
+            });
+        }
+
+        function updateFileName(area, fileInputId) {
+            const input = document.getElementById(fileInputId);
+            if (input.files.length) {
+                area.querySelector('p').textContent = `Seleccionado: ${input.files[0].name}`;
+            }
+        }
+
+        // Previsualización de imagen
+        document.getElementById('imageUrl').addEventListener('input', function() {
+            const preview = document.getElementById('imagePreview');
+            if (this.value) {
+                preview.innerHTML = `<img src="${this.value}" alt="Previsualización">`;
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+        });
+
+        setupUploadArea('imageUploadArea', 'imageFile');
+        setupUploadArea('videoUploadArea', 'videoFile');
+
+        // Envío del formulario
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+
+            try {
+                const response = await fetch('/api/links', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const fullUrl = `${window.location.origin}/${data.id}`;
+                    document.getElementById('resultUrl').textContent = fullUrl;
+                    document.getElementById('resultModal').classList.add('active');
+                    e.target.reset();
+                    document.getElementById('imagePreview').style.display = 'none';
+                    document.querySelector('#imageUploadArea p').textContent = 'Arrastra y suelta una imagen o haz clic para seleccionar';
+                } else {
+                    showToast(data.error || 'Error al crear el enlace');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error al crear el enlace');
+            }
+        });
+
+        // Cargar lista de enlaces
+        async function loadLinks() {
+            try {
+                const response = await fetch('/api/links');
+                const links = await response.json();
+                const container = document.getElementById('linksContainer');
+
+                if (links.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <p>Aún no has creado ningún enlace</p>
+                            <p>Crea tu primer enlace usando el formulario</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = links.map(link => `
+                    <div class="link-item" data-id="${link.id}">
+                        <div class="link-header">
+                            <span class="link-id">/${link.id}</span>
+                            <div class="link-actions">
+                                <button class="btn-action btn-copy" onclick="copyToClipboard('${window.location.origin}/${link.id}')">📋 Copiar</button>
+                                <button class="btn-action btn-edit" onclick="openEditModal('${link.id}')">✏️ Editar</button>
+                                <button class="btn-action btn-delete" onclick="deleteLink('${link.id}')">🗑️ Eliminar</button>
+                            </div>
+                        </div>
+                        <div class="link-urls">
+                            <div><span>URL 1:</span> ${link.url1}</div>
+                            <div><span>URL 2:</span> ${link.url2}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading links:', error);
+                showToast('Error al cargar los enlaces');
+            }
+        }
+
+        // Editar enlace
+        async function openEditModal(id) {
+            try {
+                const response = await fetch(`/api/links/${id}`);
+                const link = await response.json();
+
+                document.getElementById('editId').value = link.id;
+                document.getElementById('editUrl1').value = link.url1;
+                document.getElementById('editUrl2').value = link.url2;
+                document.getElementById('editText').value = link.text || '';
+                document.getElementById('editImageUrl').value = link.image || '';
+                document.getElementById('editVideoUrl').value = link.video || '';
+
+                document.getElementById('editModal').classList.add('active');
+            } catch (error) {
+                console.error('Error loading link:', error);
+                showToast('Error al cargar el enlace');
+            }
+        }
+
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById('editId').value;
+            const formData = new FormData();
+            formData.append('url1', document.getElementById('editUrl1').value);
+            formData.append('url2', document.getElementById('editUrl2').value);
+            formData.append('text', document.getElementById('editText').value);
+            formData.append('imageUrl', document.getElementById('editImageUrl').value);
+            formData.append('videoUrl', document.getElementById('editVideoUrl').value);
+
+            try {
+                const response = await fetch(`/api/links/${id}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Enlace actualizado correctamente');
+                    closeEditModal();
+                    loadLinks();
+                } else {
+                    showToast(data.error || 'Error al actualizar el enlace');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error al actualizar el enlace');
+            }
+        });
+
+        // Eliminar enlace
+        async function deleteLink(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar este enlace?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/links/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Enlace eliminado correctamente');
+                    loadLinks();
+                } else {
+                    showToast(data.error || 'Error al eliminar el enlace');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error al eliminar el enlace');
+            }
+        }
+
+        // Cerrar modales al hacer clic fuera
+        document.getElementById('resultModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('resultModal')) {
+                closeModal();
+            }
+        });
+
+        document.getElementById('editModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('editModal')) {
+                closeEditModal();
+            }
+        });
+    </script>
+</body>
+</html>
